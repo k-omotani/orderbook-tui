@@ -1,0 +1,18 @@
+version: v2
+plugins:
+  # Go code generation
+  - local: protoc-gen-go
+    out: md-publisher/gen
+    opt:
+      - paths=source_relative
+  - local: protoc-gen-connect-go
+    out: md-publisher/gen
+    opt:
+      - paths=source_relative
+  # TypeScript code generation (protoc-gen-es v2 generates both messages and services)
+  - local: protoc-gen-es
+    out: md-viewer/src/gen
+    opt:
+      - target=ts
+inputs:
+  - directory: md-proto

@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package marketdata.v1;
+
+option go_package = "github.com/k-omotani/orderbook-tui/md-publisher/gen/marketdata/v1;marketdatav1";
+
+// Side: 売買方向
+enum Side {
+  SIDE_UNSPECIFIED = 0;
+  SIDE_BID = 1;
+  SIDE_ASK = 2;
+}
+
+// Action: 価格レベルへの操作種別
+enum Action {
+  ACTION_UNSPECIFIED = 0;
+  ACTION_SET = 1;     // 価格レベルの追加または更新
+  ACTION_DELETE = 2;  // 価格レベル削除
+}
+
+// Level: 価格レベル情報
+message Level {
+  int64 price_ticks = 1;  // tick単位の価格
+  int64 size = 2;         // 数量
+}
+
+// LevelUpdate: 価格レベル更新情報
+message LevelUpdate {
+  Side side = 1;
+  int64 price_ticks = 2;
+  int64 size = 3;
+  Action action = 4;
+}
+
+// BookSnapshot: 板の完全スナップショット
+message BookSnapshot {
+  string symbol = 1;
+  repeated Level bids = 2;  // 価格降順
+  repeated Level asks = 3;  // 価格昇順
+}
+
+// BookDelta: 板の差分更新
+message BookDelta {
+  string symbol = 1;
+  repeated LevelUpdate updates = 2;
+}
+
+// BookEvent: ストリームで送信されるイベント
+message BookEvent {
+  uint64 event_seq = 1;       // イベントシーケンス番号（単調増加、ギャップ検知用）
+  int64 source_ts_ms = 2;     // ソースタイムスタンプ(ミリ秒)
+
+  oneof payload {
+    BookSnapshot snapshot = 10;
+    BookDelta delta = 11;
+  }
+}
+
+// SubscribeRequest: 購読リクエスト
+message SubscribeRequest {
+  string symbol = 1;
+}
+
+// MarketData サービス
+service MarketData {
+  // 板データの購読（Server Streaming）
+  rpc SubscribeBook(SubscribeRequest) returns (stream BookEvent);
+}

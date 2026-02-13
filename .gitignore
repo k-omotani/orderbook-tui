@@ -1,0 +1,19 @@
+# Build output
+bin/
+dist/
+
+# Generated code
+md-publisher/gen/
+md-viewer/src/gen/
+
+# Dependencies
+node_modules/
+
+# OS files
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
